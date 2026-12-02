@@ -17,10 +17,17 @@
             background-color: #f0f2f5;
             color: #111b21;
         }
+        @page {
+            size: auto;
+            margin: 6mm;
+        }
         @media print {
-            body {
+            html, body {
                 background: #ffffff !important;
                 color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 8.5px !important;
             }
             .no-print {
                 display: none !important;
@@ -29,6 +36,27 @@
                 display: block !important;
                 color: #000000 !important;
                 background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                zoom: 0.78;
+            }
+            #print-report h3 {
+                font-size: 9.5px !important;
+                padding: 2px 6px !important;
+                margin-bottom: 3px !important;
+            }
+            #print-report table {
+                font-size: 8px !important;
+            }
+            #print-report th, #print-report td {
+                padding: 2px 4px !important;
+                line-height: 1.15 !important;
+            }
+            #print-report > div > div {
+                margin-bottom: 6px !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
         }
         #print-report {
@@ -139,8 +167,8 @@
                         <input type="text" id="contenido" required class="w-full bg-[#f0f2f5] border border-slate-300 rounded-lg p-2.5 text-[#111b21] focus:outline-none focus:bg-white focus:border-[#008069] focus:ring-2 focus:ring-[#00a884]/20">
                     </div>
                     <div>
-                        <label for="fecha" class="block text-xs uppercase font-bold text-[#54656f] mb-1">Fecha (Ej: 19/11/2026)</label>
-                        <input type="text" id="fecha" required placeholder="DD/MM/AAAA" maxlength="10" oninput="formatearInputFecha(this)" class="w-full bg-[#f0f2f5] border border-slate-300 rounded-lg p-2.5 text-[#111b21] focus:outline-none focus:bg-white focus:border-[#008069] focus:ring-2 focus:ring-[#00a884]/20">
+                        <label for="fecha" class="block text-xs uppercase font-bold text-[#54656f] mb-1">Fecha (Opcional — Ej: 02/12/2026)</label>
+                        <input type="text" id="fecha" placeholder="Opcional (DD/MM/AAAA)" maxlength="10" oninput="formatearInputFecha(this)" class="w-full bg-[#f0f2f5] border border-slate-300 rounded-lg p-2.5 text-[#111b21] focus:outline-none focus:bg-white focus:border-[#008069] focus:ring-2 focus:ring-[#00a884]/20">
                     </div>
                     <div>
                         <label for="observacion" class="block text-xs uppercase font-bold text-[#54656f] mb-1">Observación</label>
@@ -155,12 +183,17 @@
             <!-- Tabla de Listado de Registros por Pestaña -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-slate-200 space-y-3 bg-white">
-                    <div class="flex justify-between items-center">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
                         <div class="flex items-center space-x-2">
                             <h3 id="tabla-categoria-titulo" class="text-md font-bold text-[#111b21]">Enviar al MPPD</h3>
                             <span class="h-2.5 w-2.5 rounded-full bg-[#00a884]" title="Sincronizado en tiempo real"></span>
                         </div>
-                        <span id="total-docs" class="text-xs bg-[#e7fce3] text-[#005c4b] border border-[#00a884]/30 font-semibold px-2.5 py-1 rounded-full">Cargando...</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-guardar-orden" onclick="guardarPrioridadPestana()" class="hidden bg-[#008069] hover:bg-[#017561] text-white px-3 py-1 rounded-full text-xs font-bold transition shadow-sm">
+                                Guardar Orden
+                            </button>
+                            <span id="total-docs" class="text-xs bg-[#e7fce3] text-[#005c4b] border border-[#00a884]/30 font-semibold px-2.5 py-1 rounded-full">Cargando...</span>
+                        </div>
                     </div>
 
                     <!-- Barra de Búsqueda Rápida y Filtro por Comentarios -->
@@ -200,7 +233,7 @@
 
                 <!-- Barra de Exportación al final de la lista -->
                 <div class="p-4 bg-[#f0f2f5] border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <span class="text-xs text-[#54656f] font-medium">Exportar desglose completo de las 4 pestañas:</span>
+                    <span class="text-xs text-[#54656f] font-medium">Exportar desglose completo de las 4 pestañas (1 página):</span>
                     <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
                         <button type="button" onclick="copiarTodoTexto()" id="btn-copiar" class="flex-1 sm:flex-initial bg-white hover:bg-[#e7fce3] text-[#008069] border border-[#008069]/40 px-4 py-2.5 rounded-lg text-xs font-bold transition">
                             Copiar Todo
@@ -271,8 +304,8 @@
                     <input type="text" id="edit-contenido" required class="w-full bg-[#f0f2f5] border border-slate-300 rounded-lg p-2 text-sm text-[#111b21] focus:outline-none focus:bg-white focus:border-[#008069]">
                 </div>
                 <div>
-                    <label for="edit-fecha" class="block text-xs uppercase font-bold text-[#54656f] mb-1">Fecha (DD/MM/AAAA)</label>
-                    <input type="text" id="edit-fecha" required placeholder="DD/MM/AAAA" maxlength="10" oninput="formatearInputFecha(this)" class="w-full bg-[#f0f2f5] border border-slate-300 rounded-lg p-2 text-sm text-[#111b21] focus:outline-none focus:bg-white focus:border-[#008069]">
+                    <label for="edit-fecha" class="block text-xs uppercase font-bold text-[#54656f] mb-1">Fecha (Opcional — DD/MM/AAAA)</label>
+                    <input type="text" id="edit-fecha" placeholder="Opcional (DD/MM/AAAA)" maxlength="10" oninput="formatearInputFecha(this)" class="w-full bg-[#f0f2f5] border border-slate-300 rounded-lg p-2 text-sm text-[#111b21] focus:outline-none focus:bg-white focus:border-[#008069]">
                 </div>
                 <div>
                     <label for="edit-observacion" class="block text-xs uppercase font-bold text-[#54656f] mb-1">Observación</label>
@@ -306,15 +339,15 @@
         </div>
     </div>
 
-    <!-- Vista exclusiva para impresión / guardado en PDF con todas las pestañas desglosadas -->
-    <div id="print-report" class="p-6 max-w-4xl mx-auto">
-        <div style="display:flex; align-items:center; gap:14px; border-bottom:2px solid #008069; padding-bottom:12px; margin-bottom:18px;">
-            <img src="escudo-mppd.png" alt="Escudo MPPD" style="width:52px; height:52px; object-fit:contain;" onerror="this.style.display='none'">
+    <!-- Vista exclusiva para impresión / guardado en PDF en una sola página -->
+    <div id="print-report" class="p-3 max-w-4xl mx-auto">
+        <div style="display:flex; align-items:center; gap:10px; border-bottom:2px solid #008069; padding-bottom:6px; margin-bottom:8px;">
+            <img src="escudo-mppd.png" alt="Escudo MPPD" style="width:34px; height:34px; object-fit:contain;" onerror="this.style.display='none'">
             <div>
-                <div style="font-size:11px; font-weight:700; text-transform:uppercase;">República Bolivariana de Venezuela</div>
-                <div style="font-size:15px; font-weight:800;">Ministerio del Poder Popular para la Defensa</div>
-                <div style="font-size:12px; color:#334155;">Control de Gestión — Desglose General por Pestañas</div>
-                <div id="print-fecha-generacion" style="font-size:11px; color:#475569; margin-top:2px;"></div>
+                <div style="font-size:9px; font-weight:700; text-transform:uppercase;">República Bolivariana de Venezuela</div>
+                <div style="font-size:12px; font-weight:800;">Ministerio del Poder Popular para la Defensa</div>
+                <div style="font-size:10px; color:#334155;">Control de Gestión — Desglose General (1 Página)</div>
+                <div id="print-fecha-generacion" style="font-size:9px; color:#475569;"></div>
             </div>
         </div>
         <div id="print-contenido-pestanas"></div>
@@ -365,6 +398,7 @@
         let snapshotInicialCargado = false;
         let idsNotificados = new Set();
         let categoriaUltimaNotificacion = null;
+        let ordenPendientePorPestana = {};
 
         function escaparHTML(valor) {
             return String(valor ?? '')
@@ -386,6 +420,118 @@
             }
             return normalizarTextoSinAcentos(item.creadoPor) === normalizarTextoSinAcentos(usuario.name);
         }
+
+        function parsearFechaDDMMAAAA(fechaStr) {
+            const limpio = String(fechaStr ?? '').trim();
+            const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(limpio);
+            if (!match) return null;
+            const dia = parseInt(match[1], 10);
+            const mes = parseInt(match[2], 10);
+            const anio = parseInt(match[3], 10);
+            if (mes < 1 || mes > 12 || dia < 1 || dia > 31 || anio < 1900 || anio > 2100) return null;
+            const fecha = new Date(anio, mes - 1, dia);
+            if (fecha.getFullYear() !== anio || fecha.getMonth() !== mes - 1 || fecha.getDate() !== dia) return null;
+            return fecha;
+        }
+
+        function evaluarVencimiento(fechaStr) {
+            const fechaDoc = parsearFechaDDMMAAAA(fechaStr);
+            if (!fechaDoc) return { estado: 'sin_fecha', etiqueta: '' };
+
+            const ahora = new Date();
+            const hoyMedianoche = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime();
+            const docMedianoche = fechaDoc.getTime();
+
+            if (docMedianoche === hoyMedianoche) {
+                return { estado: 'hoy', etiqueta: 'Vence hoy' };
+            }
+            if (docMedianoche < hoyMedianoche) {
+                return { estado: 'vencida', etiqueta: 'Vencida' };
+            }
+            return { estado: 'vigente', etiqueta: '' };
+        }
+
+        function ordenarListaDocumentos(lista) {
+            return [...lista].sort((a, b) => {
+                const pa = typeof a.prioridad === 'number' ? a.prioridad : null;
+                const pb = typeof b.prioridad === 'number' ? b.prioridad : null;
+                if (pa !== null && pb !== null) return pa - pb;
+                if (pa !== null) return -1;
+                if (pb !== null) return 1;
+                return (b.timestamp || 0) - (a.timestamp || 0);
+            });
+        }
+
+        function obtenerDocumentosOrdenadosDePestana(categoria) {
+            const base = documentos.filter(d => (NOMBRES_CATEGORIAS[d.categoria] ? d.categoria : 'enviar_mppd') === categoria);
+            const ordenGuardado = ordenPendientePorPestana[categoria];
+            if (!Array.isArray(ordenGuardado) || ordenGuardado.length === 0) {
+                return ordenarListaDocumentos(base);
+            }
+            const mapa = new Map(base.map(item => [item.firestoreId, item]));
+            const resultado = [];
+            ordenGuardado.forEach(id => {
+                if (mapa.has(id)) {
+                    resultado.push(mapa.get(id));
+                    mapa.delete(id);
+                }
+            });
+            mapa.forEach(item => resultado.push(item));
+            return resultado;
+        }
+
+        function actualizarVisibilidadBotonOrden() {
+            const btn = document.getElementById('btn-guardar-orden');
+            if (!btn) return;
+            const tieneOrdenLocal = Array.isArray(ordenPendientePorPestana[pestanaActual]) && ordenPendientePorPestana[pestanaActual].length > 0;
+            if (tieneOrdenLocal) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        window.moverPrioridad = function(firestoreId, direccion) {
+            const lista = obtenerDocumentosOrdenadosDePestana(pestanaActual);
+            const idx = lista.findIndex(item => item.firestoreId === firestoreId);
+            if (idx === -1) return;
+
+            const nuevoIdx = direccion === 'arriba' ? idx - 1 : idx + 1;
+            if (nuevoIdx < 0 || nuevoIdx >= lista.length) return;
+
+            const copia = [...lista];
+            const [movido] = copia.splice(idx, 1);
+            copia.splice(nuevoIdx, 0, movido);
+
+            ordenPendientePorPestana[pestanaActual] = copia.map(item => item.firestoreId);
+            actualizarVisibilidadBotonOrden();
+            renderizarDocumentos();
+        };
+
+        window.guardarPrioridadPestana = async function() {
+            const idsOrdenados = ordenPendientePorPestana[pestanaActual];
+            if (!Array.isArray(idsOrdenados) || idsOrdenados.length === 0) return;
+
+            const btn = document.getElementById('btn-guardar-orden');
+            btn.disabled = true;
+            btn.innerText = "Guardando orden...";
+
+            try {
+                await Promise.all(
+                    idsOrdenados.map((firestoreId, index) =>
+                        updateDoc(doc(db, "documentos_mppd", firestoreId), { prioridad: index })
+                    )
+                );
+                delete ordenPendientePorPestana[pestanaActual];
+                actualizarVisibilidadBotonOrden();
+            } catch (error) {
+                console.error("Error guardando orden:", error);
+                alert("No se pudo guardar el orden de prioridad.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Guardar Orden";
+            }
+        };
 
         async function hashSHA256(texto) {
             if (window.crypto && window.crypto.subtle) {
@@ -728,6 +874,7 @@
             if (!NOMBRES_CATEGORIAS[categoria]) return;
             pestanaActual = categoria;
             actualizarEstilosPestanas();
+            actualizarVisibilidadBotonOrden();
             renderizarDocumentos();
         };
 
@@ -967,6 +1114,8 @@
             snapshotInicialCargado = false;
             idsNotificados.clear();
             categoriaUltimaNotificacion = null;
+            ordenPendientePorPestana = {};
+            actualizarVisibilidadBotonOrden();
             currentUser = null;
             localStorage.removeItem('mppd_user');
             if (navigator.clearAppBadge) {
@@ -997,6 +1146,7 @@
             }
 
             actualizarEstilosPestanas();
+            actualizarVisibilidadBotonOrden();
             escucharCambiosEnTiempoReal();
             reiniciarTemporizadorInactividad();
         }
@@ -1141,15 +1291,15 @@
             input.value = v;
         };
 
-        function esFechaValidaDDMMAAAA(fechaStr) {
-            const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(fechaStr);
-            if (!match) return false;
-            const dia = parseInt(match[1], 10);
-            const mes = parseInt(match[2], 10);
-            const anio = parseInt(match[3], 10);
-            if (mes < 1 || mes > 12 || dia < 1 || dia > 31 || anio < 1900 || anio > 2100) return false;
-            const fecha = new Date(anio, mes - 1, dia);
-            return fecha.getFullYear() === anio && fecha.getMonth() === mes - 1 && fecha.getDate() === dia;
+        function normalizarFechaOpcional(fechaStr) {
+            const limpio = String(fechaStr ?? '').trim();
+            if (!limpio || limpio.toLowerCase() === 'sin fecha') {
+                return { valida: true, valor: 'Sin fecha' };
+            }
+            if (!parsearFechaDDMMAAAA(limpio)) {
+                return { valida: false, valor: '' };
+            }
+            return { valida: true, valor: limpio };
         }
 
         window.agregarDocumento = async function(e) {
@@ -1159,15 +1309,15 @@
             const btn = document.getElementById('btn-guardar');
             const remitente = document.getElementById('remitente').value.trim();
             const contenido = document.getElementById('contenido').value.trim();
-            const fechaTexto = document.getElementById('fecha').value.trim();
+            const fechaResult = normalizarFechaOpcional(document.getElementById('fecha').value);
             const observacion = document.getElementById('observacion').value.trim();
 
             if (!remitente || !contenido || !observacion) {
-                alert("Complete todos los campos obligatorios.");
+                alert("Complete los campos obligatorios (Remitente, Contenido y Observación).");
                 return;
             }
-            if (!esFechaValidaDDMMAAAA(fechaTexto)) {
-                alert("Ingrese una fecha válida en formato DD/MM/AAAA.");
+            if (!fechaResult.valida) {
+                alert("Si ingresa una fecha, use el formato DD/MM/AAAA o déjela vacía.");
                 return;
             }
 
@@ -1175,12 +1325,17 @@
             btn.innerText = "Guardando...";
 
             try {
+                const minPrioridad = documentos
+                    .filter(d => (d.categoria || 'enviar_mppd') === pestanaActual && typeof d.prioridad === 'number')
+                    .reduce((min, d) => Math.min(min, d.prioridad), 0);
+
                 await addDoc(docsRef, {
                     timestamp: Date.now(),
+                    prioridad: minPrioridad - 1,
                     categoria: pestanaActual,
                     remitente,
                     contenido,
-                    fecha: fechaTexto,
+                    fecha: fechaResult.valor,
                     observacion,
                     creadoPor: currentUser.name,
                     creadoPorId: currentUser.id,
@@ -1210,7 +1365,7 @@
             docIdEdicionPendiente = firestoreId;
             document.getElementById('edit-remitente').value = item.remitente || '';
             document.getElementById('edit-contenido').value = item.contenido || '';
-            document.getElementById('edit-fecha').value = item.fecha || '';
+            document.getElementById('edit-fecha').value = (!item.fecha || item.fecha === 'Sin fecha') ? '' : item.fecha;
             document.getElementById('edit-observacion').value = item.observacion || '';
             document.getElementById('edit-doc-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('edit-remitente')?.focus(), 50);
@@ -1234,15 +1389,15 @@
 
             const remitente = document.getElementById('edit-remitente').value.trim();
             const contenido = document.getElementById('edit-contenido').value.trim();
-            const fechaTexto = document.getElementById('edit-fecha').value.trim();
+            const fechaResult = normalizarFechaOpcional(document.getElementById('edit-fecha').value);
             const observacion = document.getElementById('edit-observacion').value.trim();
 
             if (!remitente || !contenido || !observacion) {
-                alert("Complete todos los campos obligatorios.");
+                alert("Complete los campos obligatorios.");
                 return;
             }
-            if (!esFechaValidaDDMMAAAA(fechaTexto)) {
-                alert("Ingrese una fecha válida en formato DD/MM/AAAA.");
+            if (!fechaResult.valida) {
+                alert("Si ingresa una fecha, use el formato DD/MM/AAAA o déjela vacía.");
                 return;
             }
 
@@ -1255,7 +1410,7 @@
                 await updateDoc(docRef, {
                     remitente,
                     contenido,
-                    fecha: fechaTexto,
+                    fecha: fechaResult.valor,
                     observacion,
                     editadoPor: currentUser.name,
                     editadoEl: new Date().toLocaleString()
@@ -1346,7 +1501,7 @@
             ];
 
             Object.entries(NOMBRES_CATEGORIAS).forEach(([clave, titulo]) => {
-                const items = documentos.filter(d => (NOMBRES_CATEGORIAS[d.categoria] ? d.categoria : 'enviar_mppd') === clave);
+                const items = obtenerDocumentosOrdenadosDePestana(clave);
                 lineas.push(`\n📁 ${titulo.toUpperCase()} (${items.length})`);
                 lineas.push(`----------------------------------------`);
 
@@ -1354,9 +1509,11 @@
                     lineas.push(`Sin registros.`);
                 } else {
                     items.forEach((item, idx) => {
-                        lineas.push(`${idx + 1}. Remitente: ${item.remitente || ''}`);
+                        const venc = evaluarVencimiento(item.fecha);
+                        const alertaTxt = venc.etiqueta ? ` [${venc.etiqueta.toUpperCase()}]` : '';
+                        lineas.push(`${idx + 1}. Remitente: ${item.remitente || ''}${alertaTxt}`);
                         lineas.push(`   Contenido: ${item.contenido || ''}`);
-                        lineas.push(`   Fecha: ${item.fecha || ''}`);
+                        lineas.push(`   Fecha: ${item.fecha || 'Sin fecha'}`);
                         lineas.push(`   Observación: ${item.observacion || ''}`);
                         if (Array.isArray(item.comentarios) && item.comentarios.length > 0) {
                             item.comentarios.forEach(c => {
@@ -1395,44 +1552,51 @@
             let html = '';
 
             Object.entries(NOMBRES_CATEGORIAS).forEach(([clave, titulo]) => {
-                const items = documentos.filter(d => (NOMBRES_CATEGORIAS[d.categoria] ? d.categoria : 'enviar_mppd') === clave);
+                const items = obtenerDocumentosOrdenadosDePestana(clave);
                 html += `
-                    <div style="margin-bottom:22px; page-break-inside:avoid;">
-                        <h3 style="font-size:13px; font-weight:800; background:#e7fce3; color:#005c4b; padding:6px 10px; border-left:4px solid #008069; margin-bottom:8px;">
+                    <div style="margin-bottom:6px; page-break-inside:avoid; break-inside:avoid;">
+                        <h3 style="font-size:10px; font-weight:800; background:#e7fce3; color:#005c4b; padding:3px 7px; border-left:3px solid #008069; margin-bottom:3px;">
                             ${escaparHTML(titulo)} (${items.length})
                         </h3>
                 `;
 
                 if (items.length === 0) {
-                    html += `<p style="font-size:12px; color:#64748b; padding-left:8px;">No hay registros en esta pestaña.</p>`;
+                    html += `<p style="font-size:8.5px; color:#64748b; padding-left:6px; margin:2px 0;">Sin registros.</p>`;
                 } else {
                     html += `
-                        <table style="width:100%; border-collapse:collapse; font-size:11px;">
+                        <table style="width:100%; border-collapse:collapse; font-size:8px;">
                             <thead>
                                 <tr style="background:#f0f2f5; color:#111b21; text-align:left;">
-                                    <th style="border:1px solid #cbd5e1; padding:6px;">Remitente</th>
-                                    <th style="border:1px solid #cbd5e1; padding:6px;">Contenido</th>
-                                    <th style="border:1px solid #cbd5e1; padding:6px;">Fecha</th>
-                                    <th style="border:1px solid #cbd5e1; padding:6px;">Observación y Comentarios</th>
+                                    <th style="border:1px solid #cbd5e1; padding:2px 5px;">Remitente</th>
+                                    <th style="border:1px solid #cbd5e1; padding:2px 5px;">Contenido</th>
+                                    <th style="border:1px solid #cbd5e1; padding:2px 5px;">Fecha</th>
+                                    <th style="border:1px solid #cbd5e1; padding:2px 5px;">Observación y Comentarios</th>
                                 </tr>
                             </thead>
                             <tbody>
                     `;
                     items.forEach(item => {
+                        const venc = evaluarVencimiento(item.fecha);
+                        const esRojo = venc.estado === 'hoy' || venc.estado === 'vencida';
+                        const bgFila = esRojo ? 'background:#fef2f2; color:#991b1b;' : '';
+                        const badgeRojo = esRojo
+                            ? `<span style="display:inline-block; background:#dc2626; color:#ffffff; font-size:7px; font-weight:700; padding:0 4px; border-radius:3px; margin-left:4px;">${escaparHTML(venc.etiqueta)}</span>`
+                            : '';
+
                         let obsHtml = `<div>${escaparHTML(item.observacion || '')}</div>`;
                         if (Array.isArray(item.comentarios) && item.comentarios.length > 0) {
                             item.comentarios.forEach(c => {
-                                obsHtml += `<div style="margin-top:4px; padding-top:4px; border-top:1px dashed #cbd5e1; font-size:10px; color:#334155;">
-                                    <strong>${escaparHTML(c.autor || '')}:</strong> ${escaparHTML(c.texto || '')} (${escaparHTML(c.fecha || '')})
+                                obsHtml += `<div style="margin-top:2px; padding-top:2px; border-top:1px dashed #cbd5e1; font-size:7.5px;">
+                                    <strong>${escaparHTML(c.autor || '')}:</strong> ${escaparHTML(c.texto || '')}
                                 </div>`;
                             });
                         }
                         html += `
-                            <tr>
-                                <td style="border:1px solid #cbd5e1; padding:6px; font-weight:700;">${escaparHTML(item.remitente || '')}</td>
-                                <td style="border:1px solid #cbd5e1; padding:6px;">${escaparHTML(item.contenido || '')}</td>
-                                <td style="border:1px solid #cbd5e1; padding:6px; white-space:nowrap;">${escaparHTML(item.fecha || '')}</td>
-                                <td style="border:1px solid #cbd5e1; padding:6px;">${obsHtml}</td>
+                            <tr style="${bgFila}">
+                                <td style="border:1px solid #cbd5e1; padding:2px 5px; font-weight:700;">${escaparHTML(item.remitente || '')}${badgeRojo}</td>
+                                <td style="border:1px solid #cbd5e1; padding:2px 5px;">${escaparHTML(item.contenido || '')}</td>
+                                <td style="border:1px solid #cbd5e1; padding:2px 5px; white-space:nowrap;">${escaparHTML(item.fecha || 'Sin fecha')}</td>
+                                <td style="border:1px solid #cbd5e1; padding:2px 5px;">${obsHtml}</td>
                             </tr>
                         `;
                     });
@@ -1450,7 +1614,7 @@
             const tbody = document.getElementById('documents-table-body');
             tbody.innerHTML = '';
 
-            const docsPorPestana = documentos.filter(item => (NOMBRES_CATEGORIAS[item.categoria] ? item.categoria : 'enviar_mppd') === pestanaActual);
+            const docsPorPestana = obtenerDocumentosOrdenadosDePestana(pestanaActual);
             const termino = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
             const filtroComentarios = document.getElementById('filter-comments')?.value || 'todos';
 
@@ -1485,31 +1649,49 @@
                 return;
             }
 
-            docsFiltrados.forEach(item => {
+            const puedeReordenar = !termino && filtroComentarios === 'todos';
+
+            docsFiltrados.forEach((item, index) => {
+                const venc = evaluarVencimiento(item.fecha);
+                const esRojo = venc.estado === 'hoy' || venc.estado === 'vencida';
+
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-[#f0f2f5]/70 transition";
+                tr.className = esRojo
+                    ? "bg-red-50 hover:bg-red-100/80 border-l-4 border-l-red-600 transition"
+                    : "hover:bg-[#f0f2f5]/70 transition";
+
+                const avisoVencimiento = esRojo
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-600 text-white ml-1.5">${escaparHTML(venc.etiqueta)}</span>`
+                    : '';
 
                 const infoEdicion = item.editadoEl
-                    ? `<div class="text-[10px] text-[#008069] font-normal mt-0.5">Editado: ${escaparHTML(item.editadoEl)}</div>`
+                    ? `<div class="text-[10px] ${esRojo ? 'text-red-700' : 'text-[#008069]'} font-normal mt-0.5">Editado: ${escaparHTML(item.editadoEl)}</div>`
                     : '';
 
                 const infoAutor = item.creadoPor
-                    ? `<div class="text-[10px] text-[#54656f] font-normal mt-0.5">Cargado por: ${escaparHTML(item.creadoPor)}${item.creadoEl ? ` • ${escaparHTML(item.creadoEl)}` : ''}</div>${infoEdicion}`
+                    ? `<div class="text-[10px] ${esRojo ? 'text-red-800/80' : 'text-[#54656f]'} font-normal mt-0.5">Cargado por: ${escaparHTML(item.creadoPor)}${item.creadoEl ? ` • ${escaparHTML(item.creadoEl)}` : ''}</div>${infoEdicion}`
                     : infoEdicion;
 
-                let htmlComentarios = `<div class="text-xs text-[#111b21]">${escaparHTML(item.observacion || '')}</div>`;
+                let htmlComentarios = `<div class="text-xs ${esRojo ? 'text-red-950 font-medium' : 'text-[#111b21]'}">${escaparHTML(item.observacion || '')}</div>`;
                 if (Array.isArray(item.comentarios) && item.comentarios.length > 0) {
-                    htmlComentarios += `<div class="mt-2 space-y-1.5 border-t border-slate-200 pt-2">`;
+                    htmlComentarios += `<div class="mt-2 space-y-1.5 border-t ${esRojo ? 'border-red-200' : 'border-slate-200'} pt-2">`;
                     item.comentarios.forEach(c => {
-                        htmlComentarios += `<div class="text-xs bg-[#e7fce3] text-[#111b21] p-2 rounded-xl border border-[#00a884]/25">
-                            <span class="text-[#008069] font-bold">${escaparHTML(c.autor || '')}:</span> ${escaparHTML(c.texto || '')}
-                            <span class="text-[10px] text-[#54656f] block mt-0.5">${escaparHTML(c.fecha || '')}</span>
+                        htmlComentarios += `<div class="text-xs ${esRojo ? 'bg-white/90 text-red-950 border-red-200' : 'bg-[#e7fce3] text-[#111b21] border-[#00a884]/25'} p-2 rounded-xl border">
+                            <span class="${esRojo ? 'text-red-700' : 'text-[#008069]'} font-bold">${escaparHTML(c.autor || '')}:</span> ${escaparHTML(c.texto || '')}
+                            <span class="text-[10px] ${esRojo ? 'text-red-700/80' : 'text-[#54656f]'} block mt-0.5">${escaparHTML(c.fecha || '')}</span>
                         </div>`;
                     });
                     htmlComentarios += `</div>`;
                 }
 
-                let htmlAcciones = `<div class="flex items-center justify-center space-x-2 flex-wrap gap-1.5">`;
+                let htmlAcciones = `<div class="flex items-center justify-center space-x-1.5 flex-wrap gap-1">`;
+
+                if (puedeReordenar && docsFiltrados.length > 1) {
+                    htmlAcciones += `
+                        <button type="button" onclick="moverPrioridad('${escaparHTML(item.firestoreId)}', 'arriba')" ${index === 0 ? 'disabled' : ''} title="Subir prioridad" class="bg-white hover:bg-slate-100 disabled:opacity-35 text-[#111b21] border border-slate-300 px-2 py-1 text-xs font-bold rounded-lg transition">↑</button>
+                        <button type="button" onclick="moverPrioridad('${escaparHTML(item.firestoreId)}', 'abajo')" ${index === docsFiltrados.length - 1 ? 'disabled' : ''} title="Bajar prioridad" class="bg-white hover:bg-slate-100 disabled:opacity-35 text-[#111b21] border border-slate-300 px-2 py-1 text-xs font-bold rounded-lg transition">↓</button>
+                    `;
+                }
 
                 if (esAutorDelDocumento(item, currentUser)) {
                     htmlAcciones += `<button type="button" onclick="abrirModalEdicion('${escaparHTML(item.firestoreId)}')" class="bg-[#f0f2f5] hover:bg-[#e7fce3] text-[#008069] border border-[#008069]/35 px-3 py-1.5 text-xs font-bold rounded-lg transition">Editar</button>`;
@@ -1527,12 +1709,15 @@
                 htmlAcciones += `</div>`;
 
                 tr.innerHTML = `
-                    <td class="p-3 font-bold text-[#111b21]">
-                        <div>${escaparHTML(item.remitente || '')}</div>
+                    <td class="p-3 font-bold ${esRojo ? 'text-red-900' : 'text-[#111b21]'}">
+                        <div class="flex items-center flex-wrap">
+                            <span>${escaparHTML(item.remitente || '')}</span>
+                            ${avisoVencimiento}
+                        </div>
                         ${infoAutor}
                     </td>
-                    <td class="p-3 text-[#111b21]">${escaparHTML(item.contenido || '')}</td>
-                    <td class="p-3 text-[#54656f] font-medium whitespace-nowrap">${escaparHTML(item.fecha || '')}</td>
+                    <td class="p-3 ${esRojo ? 'text-red-900 font-medium' : 'text-[#111b21]'}">${escaparHTML(item.contenido || '')}</td>
+                    <td class="p-3 ${esRojo ? 'text-red-700 font-extrabold' : 'text-[#54656f] font-medium'} whitespace-nowrap">${escaparHTML(item.fecha || 'Sin fecha')}</td>
                     <td class="p-3">${htmlComentarios}</td>
                     <td class="p-3 text-center">${htmlAcciones}</td>
                 `;
