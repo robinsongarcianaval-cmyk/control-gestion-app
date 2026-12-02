@@ -18,8 +18,8 @@
             color: #111b21;
         }
         @page {
-            size: auto;
-            margin: 6mm;
+            size: letter portrait;
+            margin: 5mm;
         }
         @media print {
             html, body {
@@ -27,7 +27,6 @@
                 color: #000000 !important;
                 margin: 0 !important;
                 padding: 0 !important;
-                font-size: 8.5px !important;
             }
             .no-print {
                 display: none !important;
@@ -39,22 +38,9 @@
                 padding: 0 !important;
                 margin: 0 !important;
                 max-width: 100% !important;
-                zoom: 0.78;
+                width: 100% !important;
             }
-            #print-report h3 {
-                font-size: 9.5px !important;
-                padding: 2px 6px !important;
-                margin-bottom: 3px !important;
-            }
-            #print-report table {
-                font-size: 8px !important;
-            }
-            #print-report th, #print-report td {
-                padding: 2px 4px !important;
-                line-height: 1.15 !important;
-            }
-            #print-report > div > div {
-                margin-bottom: 6px !important;
+            #print-report .print-bloque-cat {
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
@@ -339,15 +325,15 @@
         </div>
     </div>
 
-    <!-- Vista exclusiva para impresión / guardado en PDF en una sola página -->
-    <div id="print-report" class="p-3 max-w-4xl mx-auto">
-        <div style="display:flex; align-items:center; gap:10px; border-bottom:2px solid #008069; padding-bottom:6px; margin-bottom:8px;">
-            <img src="escudo-mppd.png" alt="Escudo MPPD" style="width:34px; height:34px; object-fit:contain;" onerror="this.style.display='none'">
+    <!-- Vista exclusiva para impresión / guardado en PDF adaptable a 1 sola página -->
+    <div id="print-report" class="mx-auto">
+        <div id="print-header-box" style="display:flex; align-items:center; gap:10px; border-bottom:2px solid #008069; padding-bottom:6px; margin-bottom:8px;">
+            <img src="escudo-mppd.png" alt="Escudo MPPD" style="width:38px; height:38px; object-fit:contain;" onerror="this.style.display='none'">
             <div>
-                <div style="font-size:9px; font-weight:700; text-transform:uppercase;">República Bolivariana de Venezuela</div>
-                <div style="font-size:12px; font-weight:800;">Ministerio del Poder Popular para la Defensa</div>
-                <div style="font-size:10px; color:#334155;">Control de Gestión — Desglose General (1 Página)</div>
-                <div id="print-fecha-generacion" style="font-size:9px; color:#475569;"></div>
+                <div style="font-size:10px; font-weight:700; text-transform:uppercase;">República Bolivariana de Venezuela</div>
+                <div style="font-size:13px; font-weight:800;">Ministerio del Poder Popular para la Defensa</div>
+                <div style="font-size:10.5px; color:#334155;">Control de Gestión — Desglose General (1 Página)</div>
+                <div id="print-fecha-generacion" style="font-size:9.5px; color:#475569;"></div>
             </div>
         </div>
         <div id="print-contenido-pestanas"></div>
@@ -1546,7 +1532,65 @@
             }
         };
 
+        function calcularPerfilCompactacionPDF() {
+            const totalDocs = documentos.length;
+            const totalComentarios = documentos.reduce(
+                (acc, d) => acc + (Array.isArray(d.comentarios) ? d.comentarios.length : 0),
+                0
+            );
+            const carga = totalDocs + totalComentarios * 0.5;
+
+            if (carga <= 4) {
+                return {
+                    zoom: 1,
+                    fontSize: '11.5px',
+                    headerFontSize: '12px',
+                    cellPad: '6px 8px',
+                    blockMargin: '12px'
+                };
+            }
+            if (carga <= 7) {
+                return {
+                    zoom: 0.92,
+                    fontSize: '10.5px',
+                    headerFontSize: '11px',
+                    cellPad: '4.5px 7px',
+                    blockMargin: '9px'
+                };
+            }
+            if (carga <= 12) {
+                return {
+                    zoom: 0.82,
+                    fontSize: '9.5px',
+                    headerFontSize: '10px',
+                    cellPad: '3.5px 6px',
+                    blockMargin: '7px'
+                };
+            }
+            if (carga <= 20) {
+                return {
+                    zoom: 0.7,
+                    fontSize: '8.5px',
+                    headerFontSize: '9.5px',
+                    cellPad: '2.5px 5px',
+                    blockMargin: '5px'
+                };
+            }
+            return {
+                zoom: 0.58,
+                fontSize: '8px',
+                headerFontSize: '9px',
+                cellPad: '2px 4px',
+                blockMargin: '4px'
+            };
+        }
+
         window.generarPDF = function() {
+            const reporte = document.getElementById('print-report');
+            const perfil = calcularPerfilCompactacionPDF();
+            reporte.style.zoom = String(perfil.zoom);
+            reporte.style.padding = '4px 6px';
+
             document.getElementById('print-fecha-generacion').innerText = `Generado el: ${new Date().toLocaleString()}`;
             const contenedor = document.getElementById('print-contenido-pestanas');
             let html = '';
@@ -1554,23 +1598,23 @@
             Object.entries(NOMBRES_CATEGORIAS).forEach(([clave, titulo]) => {
                 const items = obtenerDocumentosOrdenadosDePestana(clave);
                 html += `
-                    <div style="margin-bottom:6px; page-break-inside:avoid; break-inside:avoid;">
-                        <h3 style="font-size:10px; font-weight:800; background:#e7fce3; color:#005c4b; padding:3px 7px; border-left:3px solid #008069; margin-bottom:3px;">
+                    <div class="print-bloque-cat" style="margin-bottom:${perfil.blockMargin};">
+                        <h3 style="font-size:${perfil.headerFontSize}; font-weight:800; background:#e7fce3; color:#005c4b; padding:4px 8px; border-left:4px solid #008069; margin-bottom:4px;">
                             ${escaparHTML(titulo)} (${items.length})
                         </h3>
                 `;
 
                 if (items.length === 0) {
-                    html += `<p style="font-size:8.5px; color:#64748b; padding-left:6px; margin:2px 0;">Sin registros.</p>`;
+                    html += `<p style="font-size:${perfil.fontSize}; color:#64748b; padding-left:6px; margin:2px 0 4px;">Sin registros en esta pestaña.</p>`;
                 } else {
                     html += `
-                        <table style="width:100%; border-collapse:collapse; font-size:8px;">
+                        <table style="width:100%; border-collapse:collapse; font-size:${perfil.fontSize};">
                             <thead>
                                 <tr style="background:#f0f2f5; color:#111b21; text-align:left;">
-                                    <th style="border:1px solid #cbd5e1; padding:2px 5px;">Remitente</th>
-                                    <th style="border:1px solid #cbd5e1; padding:2px 5px;">Contenido</th>
-                                    <th style="border:1px solid #cbd5e1; padding:2px 5px;">Fecha</th>
-                                    <th style="border:1px solid #cbd5e1; padding:2px 5px;">Observación y Comentarios</th>
+                                    <th style="border:1px solid #cbd5e1; padding:${perfil.cellPad};">Remitente</th>
+                                    <th style="border:1px solid #cbd5e1; padding:${perfil.cellPad};">Contenido</th>
+                                    <th style="border:1px solid #cbd5e1; padding:${perfil.cellPad};">Fecha</th>
+                                    <th style="border:1px solid #cbd5e1; padding:${perfil.cellPad};">Observación y Comentarios</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1580,23 +1624,23 @@
                         const esRojo = venc.estado === 'hoy' || venc.estado === 'vencida';
                         const bgFila = esRojo ? 'background:#fef2f2; color:#991b1b;' : '';
                         const badgeRojo = esRojo
-                            ? `<span style="display:inline-block; background:#dc2626; color:#ffffff; font-size:7px; font-weight:700; padding:0 4px; border-radius:3px; margin-left:4px;">${escaparHTML(venc.etiqueta)}</span>`
+                            ? `<span style="display:inline-block; background:#dc2626; color:#ffffff; font-size:0.8em; font-weight:700; padding:1px 5px; border-radius:4px; margin-left:5px;">${escaparHTML(venc.etiqueta)}</span>`
                             : '';
 
                         let obsHtml = `<div>${escaparHTML(item.observacion || '')}</div>`;
                         if (Array.isArray(item.comentarios) && item.comentarios.length > 0) {
                             item.comentarios.forEach(c => {
-                                obsHtml += `<div style="margin-top:2px; padding-top:2px; border-top:1px dashed #cbd5e1; font-size:7.5px;">
+                                obsHtml += `<div style="margin-top:2px; padding-top:2px; border-top:1px dashed #cbd5e1; font-size:0.9em;">
                                     <strong>${escaparHTML(c.autor || '')}:</strong> ${escaparHTML(c.texto || '')}
                                 </div>`;
                             });
                         }
                         html += `
                             <tr style="${bgFila}">
-                                <td style="border:1px solid #cbd5e1; padding:2px 5px; font-weight:700;">${escaparHTML(item.remitente || '')}${badgeRojo}</td>
-                                <td style="border:1px solid #cbd5e1; padding:2px 5px;">${escaparHTML(item.contenido || '')}</td>
-                                <td style="border:1px solid #cbd5e1; padding:2px 5px; white-space:nowrap;">${escaparHTML(item.fecha || 'Sin fecha')}</td>
-                                <td style="border:1px solid #cbd5e1; padding:2px 5px;">${obsHtml}</td>
+                                <td style="border:1px solid #cbd5e1; padding:${perfil.cellPad}; font-weight:700;">${escaparHTML(item.remitente || '')}${badgeRojo}</td>
+                                <td style="border:1px solid #cbd5e1; padding:${perfil.cellPad};">${escaparHTML(item.contenido || '')}</td>
+                                <td style="border:1px solid #cbd5e1; padding:${perfil.cellPad}; white-space:nowrap;">${escaparHTML(item.fecha || 'Sin fecha')}</td>
+                                <td style="border:1px solid #cbd5e1; padding:${perfil.cellPad};">${obsHtml}</td>
                             </tr>
                         `;
                     });
