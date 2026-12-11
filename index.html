@@ -41,10 +41,7 @@
                 margin: 0 !important;
                 max-width: 100% !important;
                 width: 100% !important;
-            }
-            #print-report .print-bloque-cat {
-                page-break-inside: avoid !important;
-                break-inside: avoid !important;
+                overflow: hidden !important;
             }
         }
         #print-report {
@@ -1705,9 +1702,9 @@
             const contenedor = document.getElementById('print-contenido-pestanas');
             document.getElementById('print-fecha-generacion').innerText = `Generado el: ${new Date().toLocaleString()}`;
 
-            // Medición real para ocupar el máximo espacio posible en 1 sola hoja Carta (8.5 x 11 in con 4mm margen)
-            const anchoHojaPx = 785;
-            const altoMaximoHojaPx = 995;
+            // Medidas reales con margen de seguridad para 1 hoja Carta (Letter)
+            const anchoHojaPx = 760;
+            const altoMaximoHojaPx = 910;
 
             reporte.style.zoom = '1';
             reporte.style.display = 'block';
@@ -1719,16 +1716,16 @@
 
             let escalaElegida = null;
 
-            // Prueba desde letra grande (15.5px) bajando suavemente solo lo necesario para que quepa en 1 página
-            for (let fontTabla = 15.5; fontTabla >= 8.5; fontTabla -= 0.5) {
-                const factor = (fontTabla - 8.5) / 7; // 1.0 (máximo) a 0.0 (mínimo)
+            // Escala equilibrada: inicia en 12.5px y baja suavemente hasta 7.5px si hay mucha carga
+            for (let fontTabla = 12.5; fontTabla >= 7.5; fontTabla -= 0.5) {
+                const factor = (fontTabla - 7.5) / 5; // 1.0 (máximo) a 0.0 (mínimo)
                 const escala = {
                     fontTabla: Number(fontTabla.toFixed(1)),
-                    fontCat: Number((fontTabla + 1.2).toFixed(1)),
-                    padY: Number((2.5 + factor * 5.5).toFixed(1)),
-                    padX: Number((4.5 + factor * 5.5).toFixed(1)),
-                    blockMb: Math.round(5 + factor * 10),
-                    logoPx: Math.round(34 + factor * 18)
+                    fontCat: Number((fontTabla + 1).toFixed(1)),
+                    padY: Number((2 + factor * 3.5).toFixed(1)),
+                    padX: Number((4 + factor * 3.5).toFixed(1)),
+                    blockMb: Math.round(4 + factor * 6),
+                    logoPx: Math.round(30 + factor * 12)
                 };
 
                 aplicarCabeceraPDF(escala);
@@ -1740,14 +1737,20 @@
                 }
             }
 
-            // Si hay muchísimos documentos y aun en 8.5px excede 1 hoja, se mantiene 8.5px legible
+            // Respaldo: si aún con 7.5px supera 1 hoja, ajusta zoom exacto para forzar 1 sola página
             if (!escalaElegida) {
-                const escalaMin = { fontTabla: 8.5, fontCat: 9.5, padY: 2.5, padX: 4.5, blockMb: 4, logoPx: 32 };
+                const escalaMin = { fontTabla: 7.5, fontCat: 8.5, padY: 2, padX: 4, blockMb: 4, logoPx: 28 };
                 aplicarCabeceraPDF(escalaMin);
                 contenedor.innerHTML = construirHTMLReportePDF(escalaMin);
+
+                const altoActual = reporte.scrollHeight;
+                if (altoActual > altoMaximoHojaPx) {
+                    const zoomSeguro = Math.max(0.55, Number(((altoMaximoHojaPx / altoActual) * 0.96).toFixed(2)));
+                    reporte.style.zoom = String(zoomSeguro);
+                }
             }
 
-            // Limpia los estilos temporales de medición antes de imprimir
+            // Limpia estilos temporales de medición antes de abrir la vista de impresión
             reporte.style.display = '';
             reporte.style.position = '';
             reporte.style.left = '';
