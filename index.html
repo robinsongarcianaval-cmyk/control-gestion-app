@@ -19,7 +19,7 @@
         }
         @page {
             size: letter portrait;
-            margin: 4mm;
+            margin: 5mm;
         }
         @media print {
             html, body {
@@ -27,6 +27,12 @@
                 color: #000000 !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                width: 100% !important;
+                height: 266mm !important;
+                max-height: 266mm !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
+                display: block !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -39,15 +45,18 @@
                 background: #ffffff !important;
                 padding: 0 !important;
                 margin: 0 !important;
-                max-width: 100% !important;
                 width: 100% !important;
+                height: 266mm !important;
+                max-height: 266mm !important;
                 overflow: hidden !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
             }
         }
         #print-report {
             display: none;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            line-height: 1.28;
+            line-height: 1.25;
         }
         #print-report table {
             width: 100%;
@@ -247,7 +256,7 @@
 
                 <!-- Barra de Exportación al final de la lista -->
                 <div class="p-4 bg-[#f0f2f5] border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <span class="text-xs text-[#54656f] font-medium">Exportar desglose completo de las 4 pestañas (1 página a escala óptima):</span>
+                    <span class="text-xs text-[#54656f] font-medium">Exportar desglose completo de las 4 pestañas (1 sola página):</span>
                     <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
                         <button type="button" onclick="copiarTodoTexto()" id="btn-copiar" class="flex-1 sm:flex-initial bg-white hover:bg-[#e7fce3] text-[#008069] border border-[#008069]/40 px-4 py-2.5 rounded-lg text-xs font-bold transition">
                             Copiar Todo
@@ -353,20 +362,22 @@
         </div>
     </div>
 
-    <!-- Vista exclusiva para impresión / guardado en PDF autoajustable a 1 página con máxima legibilidad -->
+    <!-- Vista exclusiva para impresión / guardado en PDF estrictamente en 1 sola página -->
     <div id="print-report" class="mx-auto">
-        <div id="print-header-box" style="display:flex; align-items:center; gap:12px; border-bottom:2.5px solid #008069; padding-bottom:6px; margin-bottom:10px;">
-            <img id="print-logo" src="escudo-mppd.png" alt="Escudo MPPD" style="width:46px; height:46px; object-fit:contain; flex-shrink:0;" onerror="this.style.display='none'">
-            <div style="flex:1;">
-                <div id="print-hdr-rep" style="font-size:11px; font-weight:700; text-transform:uppercase; color:#1e293b;">República Bolivariana de Venezuela</div>
-                <div id="print-hdr-min" style="font-size:16px; font-weight:800; color:#000000;">Ministerio del Poder Popular para la Defensa</div>
-                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">
-                    <div id="print-hdr-sub" style="font-size:12px; font-weight:600; color:#005c4b;">Control de Gestión — Desglose General</div>
-                    <div id="print-fecha-generacion" style="font-size:11px; color:#334155; font-weight:500;"></div>
+        <div id="print-scale-wrapper">
+            <div id="print-header-box" style="display:flex; align-items:center; gap:12px; border-bottom:2.5px solid #008069; padding-bottom:6px; margin-bottom:10px;">
+                <img id="print-logo" src="escudo-mppd.png" alt="Escudo MPPD" style="width:42px; height:42px; object-fit:contain; flex-shrink:0;" onerror="this.style.display='none'">
+                <div style="flex:1;">
+                    <div id="print-hdr-rep" style="font-size:10.5px; font-weight:700; text-transform:uppercase; color:#1e293b;">República Bolivariana de Venezuela</div>
+                    <div id="print-hdr-min" style="font-size:15px; font-weight:800; color:#000000;">Ministerio del Poder Popular para la Defensa</div>
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">
+                        <div id="print-hdr-sub" style="font-size:11.5px; font-weight:600; color:#005c4b;">Control de Gestión — Desglose General</div>
+                        <div id="print-fecha-generacion" style="font-size:10.5px; color:#334155; font-weight:500;"></div>
+                    </div>
                 </div>
             </div>
+            <div id="print-contenido-pestanas"></div>
         </div>
-        <div id="print-contenido-pestanas"></div>
     </div>
 
     <!-- Footer -->
@@ -1615,14 +1626,14 @@
             Object.entries(NOMBRES_CATEGORIAS).forEach(([clave, titulo]) => {
                 const items = obtenerDocumentosOrdenadosDePestana(clave);
                 html += `
-                    <div class="print-bloque-cat" style="margin-bottom:${blockMb}px;">
-                        <h3 style="font-size:${fontCat}px; font-weight:800; background:#e7fce3; color:#005c4b; padding:${Math.max(3, Math.round(padY * 0.85))}px ${padX + 2}px; border-left:4px solid #008069; margin:0 0 ${Math.max(3, Math.round(padY * 0.6))}px 0;">
+                    <div style="margin-bottom:${blockMb}px;">
+                        <h3 style="font-size:${fontCat}px; font-weight:800; background:#e7fce3; color:#005c4b; padding:${Math.max(2, Math.round(padY * 0.8))}px ${padX + 2}px; border-left:4px solid #008069; margin:0 0 ${Math.max(2, Math.round(padY * 0.5))}px 0;">
                             ${escaparHTML(titulo)} (${items.length})
                         </h3>
                 `;
 
                 if (items.length === 0) {
-                    html += `<p style="font-size:${Math.max(9.5, fontTabla - 1.5)}px; color:#64748b; padding-left:6px; margin:2px 0 4px;">Sin registros en esta pestaña.</p>`;
+                    html += `<p style="font-size:${Math.max(9, fontTabla - 1.5)}px; color:#64748b; padding-left:6px; margin:2px 0 4px;">Sin registros en esta pestaña.</p>`;
                 } else {
                     html += `
                         <table style="font-size:${fontTabla}px;">
@@ -1647,13 +1658,13 @@
                         const esRojo = venc.estado === 'hoy' || venc.estado === 'vencida';
                         const bgFila = esRojo ? 'background:#fef2f2; color:#991b1b;' : '';
                         const badgeRojo = esRojo
-                            ? `<span style="display:inline-block; background:#dc2626; color:#ffffff; font-size:0.78em; font-weight:700; padding:1px 5px; border-radius:4px; margin-left:4px;">${escaparHTML(venc.etiqueta)}</span>`
+                            ? `<span style="display:inline-block; background:#dc2626; color:#ffffff; font-size:0.78em; font-weight:700; padding:1px 4px; border-radius:4px; margin-left:4px;">${escaparHTML(venc.etiqueta)}</span>`
                             : '';
 
                         let obsHtml = `<div>${escaparHTML(item.observacion || '')}</div>`;
                         if (Array.isArray(item.comentarios) && item.comentarios.length > 0) {
                             item.comentarios.forEach(c => {
-                                obsHtml += `<div style="margin-top:3px; padding-top:3px; border-top:1px dashed #94a3b8; font-size:0.92em;">
+                                obsHtml += `<div style="margin-top:2px; padding-top:2px; border-top:1px dashed #94a3b8; font-size:0.92em;">
                                     <strong>${escaparHTML(c.autor || '')}:</strong> ${escaparHTML(c.texto || '')}
                                 </div>`;
                             });
@@ -1689,73 +1700,85 @@
             }
             if (headerBox) {
                 headerBox.style.marginBottom = `${escala.blockMb}px`;
-                headerBox.style.paddingBottom = `${Math.max(4, Math.round(escala.padY))}px`;
+                headerBox.style.paddingBottom = `${Math.max(3, Math.round(escala.padY))}px`;
             }
-            if (rep) rep.style.fontSize = `${Math.max(9.5, escala.fontTabla - 2.5)}px`;
-            if (min) min.style.fontSize = `${escala.fontTabla + 3.5}px`;
-            if (sub) sub.style.fontSize = `${Math.max(10, escala.fontTabla - 1)}px`;
-            if (fecha) fecha.style.fontSize = `${Math.max(9.5, escala.fontTabla - 2)}px`;
+            if (rep) rep.style.fontSize = `${Math.max(9, escala.fontTabla - 2)}px`;
+            if (min) min.style.fontSize = `${escala.fontTabla + 3}px`;
+            if (sub) sub.style.fontSize = `${Math.max(9.5, escala.fontTabla - 1)}px`;
+            if (fecha) fecha.style.fontSize = `${Math.max(9, escala.fontTabla - 1.5)}px`;
         }
 
         window.generarPDF = function() {
             const reporte = document.getElementById('print-report');
+            const wrapper = document.getElementById('print-scale-wrapper');
             const contenedor = document.getElementById('print-contenido-pestanas');
             document.getElementById('print-fecha-generacion').innerText = `Generado el: ${new Date().toLocaleString()}`;
 
-            // Medidas reales con margen de seguridad para 1 hoja Carta (Letter)
-            const anchoHojaPx = 760;
-            const altoMaximoHojaPx = 910;
+            // Área útil de 1 hoja Carta (Letter) con márgenes de 5mm
+            const anchoHojaPx = 770;
+            const altoMaximoHojaPx = 980;
 
-            reporte.style.zoom = '1';
+            wrapper.style.transform = '';
+            wrapper.style.transformOrigin = 'top left';
+            wrapper.style.width = '100%';
+
             reporte.style.display = 'block';
             reporte.style.position = 'fixed';
             reporte.style.left = '-99999px';
             reporte.style.top = '0';
             reporte.style.width = `${anchoHojaPx}px`;
+            reporte.style.height = 'auto';
+            reporte.style.maxHeight = 'none';
+            reporte.style.overflow = 'visible';
             reporte.style.visibility = 'hidden';
 
-            let escalaElegida = null;
+            let encajo = false;
 
-            // Escala equilibrada: inicia en 12.5px y baja suavemente hasta 7.5px si hay mucha carga
-            for (let fontTabla = 12.5; fontTabla >= 7.5; fontTabla -= 0.5) {
-                const factor = (fontTabla - 7.5) / 5; // 1.0 (máximo) a 0.0 (mínimo)
+            // 1) Busca la letra más grande posible (de 12.5px a 8px) que quepa en 1 sola hoja
+            for (let fontTabla = 12.5; fontTabla >= 8; fontTabla -= 0.5) {
+                const factor = (fontTabla - 8) / 4.5;
                 const escala = {
                     fontTabla: Number(fontTabla.toFixed(1)),
                     fontCat: Number((fontTabla + 1).toFixed(1)),
-                    padY: Number((2 + factor * 3.5).toFixed(1)),
-                    padX: Number((4 + factor * 3.5).toFixed(1)),
-                    blockMb: Math.round(4 + factor * 6),
-                    logoPx: Math.round(30 + factor * 12)
+                    padY: Number((2 + factor * 3).toFixed(1)),
+                    padX: Number((4 + factor * 3).toFixed(1)),
+                    blockMb: Math.round(4 + factor * 5),
+                    logoPx: Math.round(28 + factor * 12)
                 };
 
                 aplicarCabeceraPDF(escala);
                 contenedor.innerHTML = construirHTMLReportePDF(escala);
 
-                if (reporte.scrollHeight <= altoMaximoHojaPx) {
-                    escalaElegida = escala;
+                if (wrapper.scrollHeight <= altoMaximoHojaPx) {
+                    encajo = true;
                     break;
                 }
             }
 
-            // Respaldo: si aún con 7.5px supera 1 hoja, ajusta zoom exacto para forzar 1 sola página
-            if (!escalaElegida) {
-                const escalaMin = { fontTabla: 7.5, fontCat: 8.5, padY: 2, padX: 4, blockMb: 4, logoPx: 28 };
+            // 2) Si con 8px todavía supera 1 hoja, escala exactamente todo el bloque para que quepa completo en 1 sola página
+            if (!encajo) {
+                const escalaMin = { fontTabla: 8, fontCat: 9, padY: 2, padX: 4, blockMb: 3, logoPx: 26 };
                 aplicarCabeceraPDF(escalaMin);
                 contenedor.innerHTML = construirHTMLReportePDF(escalaMin);
 
-                const altoActual = reporte.scrollHeight;
-                if (altoActual > altoMaximoHojaPx) {
-                    const zoomSeguro = Math.max(0.55, Number(((altoMaximoHojaPx / altoActual) * 0.96).toFixed(2)));
-                    reporte.style.zoom = String(zoomSeguro);
+                const altoReal = wrapper.scrollHeight;
+                if (altoReal > altoMaximoHojaPx) {
+                    const ratio = Number(((altoMaximoHojaPx / altoReal) * 0.98).toFixed(3));
+                    wrapper.style.transform = `scale(${ratio})`;
+                    wrapper.style.transformOrigin = 'top left';
+                    wrapper.style.width = `${(100 / ratio).toFixed(2)}%`;
                 }
             }
 
-            // Limpia estilos temporales de medición antes de abrir la vista de impresión
+            // Restaura estilos de medición antes de abrir el diálogo de impresión
             reporte.style.display = '';
             reporte.style.position = '';
             reporte.style.left = '';
             reporte.style.top = '';
             reporte.style.width = '';
+            reporte.style.height = '';
+            reporte.style.maxHeight = '';
+            reporte.style.overflow = '';
             reporte.style.visibility = '';
 
             window.print();
