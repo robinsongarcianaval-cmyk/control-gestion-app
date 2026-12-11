@@ -400,7 +400,7 @@
     <!-- SDK de Firebase (Firestore en tiempo real) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, arrayUnion, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAdooSNDsYBWgkJ5c92V6aXXi3oTc-gOsc",
@@ -578,22 +578,37 @@
             btn.innerText = "Guardando...";
 
             try {
-                const batch = writeBatch(db);
-                idsOrdenados.forEach((firestoreId, index) => {
-                    batch.update(doc(db, "documentos_mppd", firestoreId), {
-                        prioridad: index,
-                        ordenActualizadoPor: currentUser.name,
-                        ordenActualizadoEl: new Date().toLocaleString()
-                    });
-                });
-                await batch.commit();
+                // Filtra solo documentos que siguen existiendo actualmente en la nube
+                const idsVigentes = idsOrdenados.filter(id =>
+                    documentos.some(d => d.firestoreId === id)
+                );
+
+                // Actualiza cada documento individualmente solo con el campo prioridad
+                const resultados = await Promise.allSettled(
+                    idsVigentes.map((firestoreId, index) =>
+                        updateDoc(doc(db, "documentos_mppd", firestoreId), {
+                            prioridad: index
+                        })
+                    )
+                );
+
+                const fallos = resultados.filter(r => r.status === 'rejected');
+
+                if (fallos.length > 0) {
+                    const primerError = fallos[0].reason;
+                    console.error("Error guardando orden:", primerError);
+                    const codigo = primerError?.code || 'desconocido';
+                    const detalle = primerError?.message || '';
+                    alert(`No se pudo guardar el orden (${fallos.length} fallos).\nCódigo Firebase: ${codigo}\n${detalle}`);
+                    return;
+                }
 
                 delete ordenPendientePorPestana[pestanaActual];
                 actualizarVisibilidadBarraOrden();
                 mostrarConfirmacionOrdenGuardado();
             } catch (error) {
                 console.error("Error guardando orden:", error);
-                alert("No se pudo guardar el orden de prioridad en la nube. Verifique su conexión.");
+                alert(`Error al guardar el orden.\nCódigo: ${error?.code || 'desconocido'}\n${error?.message || ''}`);
             } finally {
                 btn.disabled = false;
                 btn.innerText = "Guardar Orden";
